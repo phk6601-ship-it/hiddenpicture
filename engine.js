@@ -35,6 +35,8 @@ const ARMS={ // 왼팔 끝, 오른팔 끝
  stand:[-13,-17,13,-17],wave:[-13,-17,18,-46],cheer:[-18,-47,18,-47],hold:[-6,-20,6,-20],skate:[-19,-25,19,-27],run:[-15,-21,16,-31],sit:[-9,-16,9,-16],point:[-13,-17,21,-32],pull:[12,-22,16,-23],sit2:[-9,-20,10,-22]};
 function person(g,p,plain){
  const id=p.id,pose=plain?'stand':p.pose,back=!plain&&p.back,coat=C[id.coat],pants=C[id.pants],mit=C[id.mit]||id.skin,hat=C[id.hatCol],hair=id.hair;
+ /* 왼쪽을 볼 때 몸(팔다리)만 뒤집고, 옷·목도리·머리·모자는 전단과 같은 방향으로 그림 */
+ const un=()=>{if(!plain&&p.flip)g.scale(-1,1)};
  g.save();g.lineJoin='round';
  if(!plain){g.translate(p.x,p.y);g.fillStyle='rgba(52,60,130,.2)';g.beginPath();g.ellipse(4,0,15,4.6,0,0,TAU);g.fill();if(p.flip)g.scale(-1,1);if(p.tilt)g.rotate(p.tilt);
   if(p.sled){P(g,rr(-19,-7,40,7,3.5),p.sled);P(g,g=>{g.moveTo(-17,2);g.lineTo(19,2);g.quadraticCurveTo(26,1,24,-8)},null,2.4);g.translate(-2,-2)}
@@ -51,13 +53,15 @@ function person(g,p,plain){
  const front=['hold','sit','pull','sit2'].includes(pose);
  if(!front){arm(-1,a[0],a[1]);arm(1,a[2],a[3])}
  // 외투
+ un();
  P(g,coatShape,coat);pattern(g,coatShape,id.coatPat==='button'?'plain':id.coatPat,coat,-14,-34,14,-8);
  inside(g,coatShape,()=>{g.fillStyle='rgba(42,20,90,.15)';g.beginPath();g.moveTo(5,-38);g.quadraticCurveTo(9,-20,4,-6);g.lineTo(20,-6);g.lineTo(20,-38);g.fill()});
  P(g,coatShape,null);
  if(id.coatPat==='button'&&!back){const k=contrast(coat);for(const y of[-26,-19.5,-13.5]){P(g,ell(0,y,2.1),k,1)}}
  if(back&&id.bag)P(g,rr(-8,-31,16,16,4),id.bag);
- if(front){arm(-1,a[0],a[1]);arm(1,a[2],a[3])}
+ un();if(front){arm(-1,a[0],a[1]);arm(1,a[2],a[3])}
  // 머리
+ un();
  P(g,ell(0,-44.5,11.8,11.2),back?hair:id.skin);
  if(!back){
   inside(g,ell(0,-44.5,11.8,11.2),()=>{g.fillStyle='rgba(160,60,60,.13)';g.beginPath();g.ellipse(14,-41,9,13,0,0,TAU);g.fill();
@@ -92,6 +96,7 @@ function person(g,p,plain){
  case'chef':P(g,g=>{g.moveTo(-10,-51);g.lineTo(-10,-58);g.bezierCurveTo(-20,-62,-14,-74,-6,-71);g.bezierCurveTo(-3,-79,7,-77,7,-71);g.bezierCurveTo(16,-73,18,-62,10,-58);g.lineTo(10,-51);g.closePath()},'#fff');P(g,rr(-11,-54,22,6,2),'#fff');break;
  case'none':crown();}
  // 손에 든 것
+ un();
  if(!plain&&p.item&&!back)ITEM[p.item](g,a);
  g.restore();
 }
@@ -210,7 +215,7 @@ function twist(r,sc,id,keys){const o={...id};for(const k of keys){
  if(k==='hat'){const l=sc.hats.filter(h=>h!==id.hat&&(!NOPAT.has(h)||id.hatPat==='plain'));o.hat=l[r()*l.length|0]}
  else if(k==='hatPat')o.hatPat=id.hatPat==='plain'?'stripe':'plain';
  else if(k==='glass')o.glass=id.glass?0:1;
- else if(k==='coatPat')o.coatPat=['plain','stripe','dot','button'].filter(h=>h!==id.coatPat)[r()*3|0];
+ else if(k==='coatPat'){const l=['plain','stripe','dot'].filter(h=>h!==id.coatPat&&!(id.coatPat==='button'&&h==='plain'));o.coatPat=l[r()*l.length|0]}
  else{const no=NEARC[id[k]]+id[k]+(k==='scarf'?id.coat:'');const l=CN.filter(c=>!no.includes(c));o[k]=l[r()*l.length|0]}}return o}
 const HATS_ALL=['beanie','cat','cone','ear','flap','cap','ribbon','band','bucket','party','sweat','bunny'];
 /* 앞에 있는 것들에 얼마나 가려졌는지 (hid 몸 전체, head 얼굴) */
@@ -233,9 +238,9 @@ function build(L,who,where,si=0,cast=null){
  const okPool=pool.filter(p=>p.hid<=.24&&p.head<=.06),spots=(okPool.length>=need+10?okPool:pool.slice(0,need+20));
  for(let i=spots.length-1;i>0;i--){const j=r()*(i+1)|0;[spots[i],spots[j]]=[spots[j],spots[i]]}
  const targets=[];
- for(const id of cast?[]:wanted){let i=spots.findIndex(p=>targets.every(t=>Math.hypot(t.x-p.x,t.y-p.y)>420));if(i<0)i=0;const p=spots.splice(i,1)[0];p.id=id;p.target=targets.length;p.item=0;targets.push(p)}
+ for(const id of cast?[]:wanted){let i=spots.findIndex(p=>targets.every(t=>Math.hypot(t.x-p.x,t.y-p.y)>420));if(i<0)i=0;const p=spots.splice(i,1)[0];p.id=id;p.target=targets.length;p.item=0;p.mood=0;targets.push(p)}
  const KS=['hatCol','scarf','coat','glass','hat','coatPat','hatPat'];
- wanted.forEach(id=>{const ks=id.hat==='none'?KS.filter(k=>!/^hat/.test(k)):NOPAT.has(id.hat)?KS.filter(k=>k!=='hatPat'):KS,A=cast?2:n1,B=cast?1:L.near;let a=r()*ks.length|0;for(let n=0;n<A+B;n++){const p=spots.pop();if(!p)return;const k1=ks[(a+n)%ks.length],k2=ks[(a+n+2+(r()*3|0))%ks.length];p.id=twist(r,sc,id,n<A?[k1]:[k1,k2]);p.item=0}});
+ wanted.forEach(id=>{const ks=id.hat==='none'?KS.filter(k=>!/^hat/.test(k)):NOPAT.has(id.hat)?KS.filter(k=>k!=='hatPat'):KS,A=cast?2:n1,B=cast?1:L.near;let a=r()*ks.length|0;for(let n=0;n<A+B;n++){const k1=ks[(a+n)%ks.length];let q=spots.length-1;/* 옷·목도리가 다른 가짜는 그 부분이 잘 보이는 자리에만 */if(n<A&&/coat|scarf/.test(k1))for(let j=q;j>=0;j--)if(spots[j].hid<=.07&&(k1==='coat'||!['hold','sit','sit2','pull'].includes(spots[j].pose))){q=j;break}const p=spots.splice(q,1)[0];if(!p)return;const k2=ks[(a+n+2+(r()*3|0))%ks.length];p.id=twist(r,sc,id,n<A?[k1]:[k1,k2]);p.item=0;p.mood=0}});
  for(const p of ppl)if(!p.id){do p.id=randomId(r,0,sc);while(wanted.some(t=>diffs(t,p.id).length<3));}
  return{feet,all,ppl,targets,wanted,seed:where,sc:si}
 }
