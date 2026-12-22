@@ -72,7 +72,7 @@ body.tv .bar{display:none}body.tv #all{grid-template-rows:minmax(0,1fr)}#show{po
 </style>
 </head>
 <body>
-<div id="pw"><h1>우리 반을 찾아라</h1><form id="pf"><input id="pi" type="password" inputmode="numeric" autocomplete="off" aria-label="선생님 비밀번호" placeholder="비밀번호"><button class="go">열기</button></form><p id="pe"></p></div>
+<div id="pw"><h1>우리 반을 찾아라</h1><form id="pf"><input id="pi" type="password" inputmode="numeric" autocomplete="off" aria-label="선생님 비밀번호" placeholder="비밀번호"><button class="go">열기</button></form><p id="pe"></p><small id="ver"></small></div>
 <div id="all">
  <div class="bar"><h1>우리 반을 찾아라</h1><button id="sw">꺼짐 (누르면 켜기)</button><span id="net">연결 중</span><span class="sp"></span><button id="bl">대기실</button><button id="br">명단</button><button id="bn">새 게임 (다음 반)</button><button id="bt">TV로 크게</button></div>
  <main id="stage">
@@ -87,9 +87,9 @@ body.tv .bar{display:none}body.tv #all{grid-template-rows:minmax(0,1fr)}#show{po
 <button id="show">조작 버튼 보기</button>
 <div id="roster" hidden><div><h2>명단</h2><div id="rl"></div><button class="go" id="rx">닫기</button></div></div>
 
-<script src="engine.js?v=2"></script>
-<script src="net.js?v=2"></script>
-<script src="qrcode.js?v=2"></script>
+<script src="engine.js?v=3"></script>
+<script src="net.js?v=3"></script>
+<script src="qrcode.js?v=3"></script>
 <script>
 (()=>{
 /* 시간(초) — 여기만 바꾸면 조절됩니다 */
@@ -105,6 +105,7 @@ const face=(id,w=100,m)=>{const c=el('canvas');c.width=w;c.height=Math.round(w*1
 const put=(path,v)=>R(path).set(v);
 const fin=()=>game.st==='hide'||game.st==='seek',left=()=>game.endT?(game.endT-serverNow())/1000:0;
 
+$('ver').textContent='버전 '+VER;
 $('pf').onsubmit=e=>{e.preventDefault();if($('pi').value===TEACHER_PW){$('pw').hidden=true;try{sessionStorage.setItem('hp_t','1')}catch{}}else{$('pe').textContent='비밀번호가 달라요';$('pi').value=''}};
 try{if(sessionStorage.getItem('hp_t'))$('pw').hidden=true}catch{}
 
