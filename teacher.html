@@ -82,14 +82,15 @@ body.tv .bar{display:none}body.tv #all{grid-template-rows:minmax(0,1fr)}#show{po
   <section id="reveal" hidden><canvas id="map"></canvas><div id="rv">여기 숨어 있었어요! 숫자는 찾아낸 친구 수예요</div></section>
   <section id="podium" hidden><canvas id="pod"></canvas><div id="pr"><h2>시상식</h2><div id="aw"></div><ol id="rest"></ol></div></section>
  </main>
- <div class="bar"><div id="rounds"></div><span class="sp"></span><label>난이도 <select id="lv"><option value="0">보통</option><option value="1" selected>어려움</option><option value="2">최고 난도</option></select></label><label>결승 장소 <select id="fs"><option value="0">눈 축제</option><option value="1">급식실</option><option value="2" selected>운동회</option><option value="3">밤의 학교</option></select></label><button id="bs">지금 끝내기</button><button id="bp">시상식</button></div>
+ <div class="bar"><div id="rounds"></div><span class="sp"></span><label>난이도 <select id="lv"><option value="0">보통</option><option value="1" selected>어려움</option><option value="2">최고 난도</option></select></label><label>결승 장소 <select id="fs"><option value="0">눈 축제</option><option value="1">급식실</option><option value="2" selected>운동회</option><option value="3">밤의 학교</option></select></label><label>음악 <select id="vol"><option value="0">끔</option><option value="0.5">작게</option><option value="1">보통</option><option value="1.8">크게</option></select></label><button id="bs">지금 끝내기</button><button id="bp">시상식</button></div>
 </div>
 <button id="show">조작 버튼 보기</button>
 <div id="roster" hidden><div><h2>명단</h2><div id="rl"></div><button class="go" id="rx">닫기</button></div></div>
 
-<script src="engine.js?v=4"></script>
-<script src="net.js?v=4"></script>
-<script src="qrcode.js?v=4"></script>
+<script src="engine.js?v=5"></script>
+<script src="net.js?v=5"></script>
+<script src="bgm.js?v=5"></script>
+<script src="qrcode.js?v=5"></script>
 <script>
 (()=>{
 /* 시간(초) — 여기만 바꾸면 조절됩니다 */
@@ -180,8 +181,19 @@ function podium(){view('podium');const ids=here().length?here():Object.keys(play
  document.querySelectorAll('.conf').forEach(e=>e.remove());for(let i=0;i<34;i++){const e=el('div','conf');e.style.cssText=`left:${Math.random()*100}%;background:${['#e5372c','#ffcf33','#58b9ee','#ff8fb5','#fffdf6'][i%5]};animation-duration:${4+Math.random()*5}s;animation-delay:${-Math.random()*8}s`;$('podium').append(e)}}
 
 /* 1초에 네 번: 시계, 자동으로 넘어가기 */
+/* 음악은 이 화면에서만 나옴 (태블릿은 효과음만) */
+const THEME=['snow','cafe','sport','night'];let rung=0,cheer=0;
+const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);
+try{$('vol').value=localStorage.getItem('hp_vol')||'1'}catch{}if(!$('vol').value)$('vol').value='1';BGM.volume(+$('vol').value);$('vol').onchange=()=>{BGM.volume(+$('vol').value);try{localStorage.setItem('hp_vol',$('vol').value)}catch{}music()};
+let vk='';
+function music(){if(!ac||!$('pw').hidden)return;/* 규칙을 설명하는 화면에서는 작게 */const v=+$('vol').value*(sel!=null?.3:1);if(v!==vk){vk=v;BGM.volume(v)}if(!isOpen(ctrl)||!online)return BGM.stop();
+ if(sel!=null)return BGM.play(sel===4?'night':THEME[sel]);
+ if(game.st==='play'||fin()){const w=game.goT-serverNow(),l=left();if(w>0){BGM.stop();if(rung!==game.goT&&w>3500){rung=game.goT;BGM.chime()}return}
+  if(l<=0){BGM.stop();if(cheer!==game.endT&&l>-3&&game.st!=='hide'&&+$('vol').value){cheer=game.endT;SFX.end()}return}
+  return BGM.play(game.st==='hide'?'night':THEME[game.si],l<=30?1.25:1)}
+ BGM.play(game.st==='podium'?'joy':'snow')}
 let wasOver=false,doneFor=0;
-setInterval(()=>{if(!DB)return;const run=isOpen(ctrl)&&online;if(game.st==='play'||fin()){const now=serverNow(),w=(game.goT-now)/1000,l=Math.max(0,Math.ceil(left()));$('clock').textContent=!run?'멈춤':w>0?String(Math.ceil(w)):(l/60|0)+':'+String(l%60).padStart(2,'0');$('clock').classList.toggle('low',l<=30);
+setInterval(()=>{if(!DB)return;music();const run=isOpen(ctrl)&&online;if(game.st==='play'||fin()){const now=serverNow(),w=(game.goT-now)/1000,l=Math.max(0,Math.ceil(left()));$('clock').textContent=!run?'멈춤':w>0?String(Math.ceil(w)):(l/60|0)+':'+String(l%60).padStart(2,'0');$('clock').classList.toggle('low',l<=30);
  const over=left()<=0;if(over!==wasOver){wasOver=over;ask()}
  if(run&&w<0&&!over&&left()>4){const ids=here();if(game.st==='play'&&ids.length&&ids.every(p=>(rec(p,'r'+game.si)?.n||0)>4))R('game').update({endT:now+2500});
   if(game.st==='seek'&&ids.length){const c=Object.keys(game.cast||{});if(ids.every(p=>(rec(p,'f')?.n||0)>=c.filter(x=>x!==p).length))R('game').update({endT:now+2500})}}

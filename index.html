@@ -150,8 +150,9 @@ form.big{display:flex;flex-wrap:wrap;gap:12px}form.big input{font:inherit;font-s
 <section class="over" id="big" hidden><div><h2 id="bh">찾습니다</h2><canvas id="bigface" width="680" height="760"></canvas><p id="bigcrime"></p><button class="go" id="bigx">찾으러 가기</button></div></section>
 <section class="over" id="end" hidden><div><h2 id="endh"></h2><p id="sum"></p><div id="list"></div><div id="act"><button class="go" id="next"></button><button class="go alt" id="again">이 판 다시</button><button class="go alt" id="home">처음으로</button></div></div></section>
 
-<script src="engine.js?v=4"></script>
-<script src="net.js?v=4"></script>
+<script src="engine.js?v=5"></script>
+<script src="net.js?v=5"></script>
+<script src="bgm.js?v=5"></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i);
@@ -195,7 +196,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/10
  if(!calm&&!G.sc){sg.clearRect(0,0,cw,ch);sg.fillStyle='#ffffffe0';for(const f of flakes){f.y+=f.v*dt;if(f.y>1.02)f.y=-.02;sg.beginPath();sg.arc((f.x+Math.sin(t/1600+f.w)*.012)*cw,f.y*ch,f.r,0,TAU);sg.fill()}}
  tick(t)}
 /* ───────── 게임 ───────── */
-let S=null,lv=1,si=0;const best=[0,0,0,0];
+const THEME=['snow','cafe','sport','night'];let S=null,lv=1,si=0;const best=[0,0,0,0];
 const fmt=s=>(s/60|0)+':'+String(Math.floor(s%60)).padStart(2,'0');
 let tickT=0,LOCK=false,sayT=0;const say=(s,ms=1900)=>{$('say').textContent=s;$('say').hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>$('say').hidden=true,ms)};
 function newScene(){G=build(LEVELS[lv],newSeed(),newSeed(),si);zone=ring=null;drawBase();fineKey='';V.s=minS();V.x=0;V.y=0;clamp();dirty=true}
@@ -203,13 +204,13 @@ function begin(i){lv=i;try{ac??=new(window.AudioContext||window.webkitAudioConte
  S=null;newScene();const now=performance.now();S={t0:now,n:0,pts:0,since:now,h:0,frozen:0,pause:0,res:[],wrong:0,wrongNow:0,lastSec:-1};
  $('start').hidden=$('end').hidden=$('back').hidden=true;$('app').className='';resize();if(dark())goTo(W/2,900,1.45);else{V.s=minS();clamp()}$('pts').textContent='0점';show()}
 function showClues(n){S.c=n;const l=G.cl.slice(0,n),mk=()=>{const u=document.createElement('ul');for(const c of l){const i=document.createElement('li');i.textContent=c;u.append(i)}if(n<6){const i=document.createElement('li');i.className='wait';i.textContent='다음 단서를 기다려요';u.append(i)}else if(!S.pic){const i=document.createElement('li');i.className='wait';i.textContent='조금 뒤에 그림도 나와요';u.append(i)}return u};$('clues').replaceChildren(mk());$('bigcrime').replaceChildren(SC[si].crimes[S.n],mk())}
-function show(){const id=G.wanted[S.n],T=SC[si].text,draw=T?mystery:portrait;draw($('face'),id);draw($('bigface'),id);$('crime').textContent=$('bigcrime').textContent=SC[si].crimes[S.n];$('clues').hidden=!T;$('app').classList.toggle('txt',!!T);$('hint').hidden=!!T;$('hint').textContent=SC[si].dark?'그림을 밀면 손전등이 움직여요. 노란 화살표가 나오면 따라가세요.':'손가락으로 밀고, 두 손가락으로 벌려서 크게 보세요.';S.pic=0;$('lvl').textContent=(si+1)+'판 '+SC[si].name+' · '+LEVELS[lv].name;if(T){G.cl=clues(id,G.seed+S.n);showClues(3)}
+function show(){if(SOLO)BGM.play(THEME[si],S.fast?1.25:1);const id=G.wanted[S.n],T=SC[si].text,draw=T?mystery:portrait;draw($('face'),id);draw($('bigface'),id);$('crime').textContent=$('bigcrime').textContent=SC[si].crimes[S.n];$('clues').hidden=!T;$('app').classList.toggle('txt',!!T);$('hint').hidden=!!T;$('hint').textContent=SC[si].dark?'그림을 밀면 손전등이 움직여요. 노란 화살표가 나오면 따라가세요.':'손가락으로 밀고, 두 손가락으로 벌려서 크게 보세요.';S.pic=0;$('lvl').textContent=(si+1)+'판 '+SC[si].name+' · '+LEVELS[lv].name;if(T){G.cl=clues(id,G.seed+S.n);showClues(3)}
  [...$('dots').children].forEach((d,i)=>d.className=i<S.n?'on':i===S.n?'now':'');S.since=performance.now();S.h=0;S.wrongNow=0;zone=null;ring=null;S.pause=0;dirty=true;say((S.n+1)+'번째 수배자를 찾아라!')}
 function tick(t){const gap=t-tickT;tickT=t;if(!S||S.over)return;
  if(LOCK){S.since+=gap;S.t0+=gap;if(S.frozen)S.frozen+=gap;if(S.pause)S.pause+=gap;return}
  if(S.go){const w=(S.go-serverNow())/1000;if(w>0){const c=String(Math.min(9,Math.ceil(w)));if($('cnt').textContent!==c){$('cnt').textContent=c;SFX.tick()}return}S.go=0;$('count').hidden=true;S.start()}
  const left=S.end?(S.end-serverNow())/1000:TIME-(t-S.t0)/1000,sec=Math.ceil(left);S.left=left;
- if(sec!==S.lastSec){S.lastSec=sec;$('clock').textContent=fmt(Math.max(0,sec));$('clock').classList.toggle('low',sec<=30);if(sec<=5&&sec>0)SFX.tick()}
+ if(sec!==S.lastSec){S.lastSec=sec;$('clock').textContent=fmt(Math.max(0,sec));$('clock').classList.toggle('low',sec<=30);if(sec<=30&&!S.fast){S.fast=true;if(SOLO)BGM.play(THEME[si],1.25)}if(sec<=5&&sec>0)SFX.tick()}
  if(left<=0)return finish();
  if(S.frozen){const f=Math.ceil((S.frozen-t)/1000);if(f<=0){S.frozen=0;$('ice').hidden=true}else $('icen').textContent=f}
  if(S.pause){if(t>S.pause){S.n++;S.n<5?show():finish()}return}
@@ -230,7 +231,7 @@ function pick(px,py){if(!S||LOCK||S.go||S.over||S.frozen||S.pause)return;
  if(hit.target===S.n){const s=(now-S.since)/1000,got=Math.max(40,100-Math.floor(s*.5));S.pts+=got;S.res.push({s,got,wrong:S.wrongNow});$('pts').textContent=S.pts+'점';$('dots').children[S.n].className='on';zone=null;if(SC[si].text)portrait($('face'),id);ring={p:hit,t:now};S.pause=now+1700;dirty=true;SFX.ok();say('찾았다! +'+got+'점',1600);report();return}
  const d=diffs(id,hit.id);freeze(now,d.length===1?'진짜 닮은 가짜! '+why(d[0]):d.length===2?'아깝다! '+why(d[0]):'이 사람이 아니에요')}
 function freeze(now,msg){S.wrong++;S.wrongNow++;S.frozen=now+FREEZE*1000;SFX.no();$('icen').textContent=FREEZE;$('icew').textContent=msg;$('ice').hidden=false}
-function finish(){if(S.mode)return finaleEnd();S.over=true;S.frozen=0;$('ice').hidden=$('big').hidden=$('say').hidden=true;ring=null;zone=null;dirty=true;SFX.end();const n=S.res.length;best[si]=Math.max(best[si],S.pts);resize();if(SC[si].dark){V.s=minS();clamp()}
+function finish(){if(S.mode)return finaleEnd();S.over=true;BGM.stop();S.frozen=0;$('ice').hidden=$('big').hidden=$('say').hidden=true;ring=null;zone=null;dirty=true;SFX.end();const n=S.res.length;best[si]=Math.max(best[si],S.pts);resize();if(SC[si].dark){V.s=minS();clamp()}
  [...$('dots').children].forEach((d,i)=>d.className=i<n?'on':'');
  $('endh').textContent=n===5?'모두 찾았어요!':n+'명을 찾았어요';$('sum').textContent=(si+1)+'판 '+SC[si].name+', '+LEVELS[lv].name+' · '+S.pts+'점 (잘못 누름 '+S.wrong+'번). 네 판 합계 '+best.reduce((a,b)=>a+b)+'점. 줄을 누르면 있던 자리를 보여 줘요.';$('next').hidden=si>2;if(si<3)$('next').textContent='다음 판: '+SC[si+1].name;if(!SOLO){$('sum').textContent=(si+1)+'판 '+SC[si].name+' · '+S.pts+'점 (잘못 누름 '+S.wrong+'번). 줄을 누르면 있던 자리를 보여 줘요.'+(S.left>1?' 친구들이 다 찾을 때까지 기다려 주세요.':' TV에서 순위를 확인해요!')}$('act').hidden=!SOLO;$('list').hidden=false;
  $('list').replaceChildren(...G.wanted.map((id,i)=>{const b=document.createElement('button'),c=document.createElement('canvas'),m=document.createElement('span'),q=document.createElement('span');c.width=104;c.height=116;portrait(c,id);m.textContent=SC[si].crimes[i];const z=S.res[i];q.textContent=z?z.s.toFixed(0)+'초':'못 찾음';if(!z)q.className='no';b.append(c,m,q);b.onclick=()=>{const p=G.targets[i];portrait($('face'),id);$('crime').textContent=SC[si].crimes[i];$('end').hidden=true;$('back').hidden=false;ring={p,t:performance.now()};goTo(p.x,p.y-30,1.7)};return b}));
@@ -250,7 +251,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 $('zin').onclick=()=>zoomAt(1.45,cw/2,ch/2);$('zout').onclick=()=>zoomAt(1/1.45,cw/2,ch/2);
 addEventListener('keydown',e=>{if(LOCK||e.target.tagName==='INPUT')return;const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k){V.x+=k[0]*90/V.s;V.y+=k[1]*90/V.s;clamp()}else if(e.key==='+'||e.key==='=')$('zin').click();else if(e.key==='-')$('zout').click();else if(e.key==='Escape')$('big').hidden=true});
 $('poster').onclick=()=>{if(S&&!S.over)$('big').hidden=false};$('bigx').onclick=()=>$('big').hidden=true;$('big').onclick=e=>{if(e.target===$('big'))$('big').hidden=true};
-$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'소리 켜기':'소리 끄기'};
+let snd=0;$('mute').onclick=()=>{snd=SOLO?(snd+1)%3:snd?0:2;mute=snd===2;BGM.volume(snd?0:1);if(!snd&&SOLO&&S&&!S.over)BGM.play(THEME[si],S.fast?1.25:1);$('mute').textContent=snd===2?'소리 켜기':snd===1||!SOLO?'소리 끄기':'음악 끄기'};
 $('quit').onclick=()=>{if(SOLO&&S&&!S.over)finish()};
 $('again').onclick=()=>begin(lv);$('next').onclick=()=>{si++;begin(lv);menu()};$('home').onclick=()=>{$('end').hidden=true;S=null;$('start').hidden=false;$('app').className='idle';resize();V.s=minS();clamp();menu()};
 $('back').onclick=()=>{$('back').hidden=true;ring=null;dirty=true;$('end').hidden=false};
@@ -322,7 +323,7 @@ function podium(){$('app').className='idle';resize();$('endh').textContent='시�
 
 $('jf').onsubmit=e=>{e.preventDefault();if(LOCK)return;const n=$('jn').value.trim().replace(/\s+/g,' ').slice(0,8);if(!n){$('je').textContent='이름을 써 주세요';return}$('je').textContent='들어가는 중이에요';R('players').once('value').then(q=>{const v=q.val()||{};if(Object.values(v).some(p=>p&&p.n===n)){$('je').textContent='이미 있는 이름이에요. 뒤에 글자를 하나 더 붙여 주세요';return}$('je').textContent='';$('jn').blur();join(n)})};
 /* 선생님 연습(?teacher): 비밀번호를 넣으면 잠금 없이 혼자 해 봄 */
-$('tf').onsubmit=e=>{e.preventDefault();if($('tp').value===TEACHER_PW){SOLO=true;$('tp').blur();$('teach').hidden=true;lockNow();$('start').hidden=false}else $('te').textContent='비밀번호가 달라요'};
+$('tf').onsubmit=e=>{e.preventDefault();if($('tp').value===TEACHER_PW){SOLO=true;$('mute').textContent='음악 끄기';$('tp').blur();$('teach').hidden=true;lockNow();$('start').hidden=false}else $('te').textContent='비밀번호가 달라요'};
 
 let ready=false;const boot=()=>{if(ready)return;ready=true;resize();newScene();new ResizeObserver(resize).observe($('view'));requestAnimationFrame(frame);
  if(QS.has('teacher')){$('lock').hidden=true;$('teach').hidden=false;return}
