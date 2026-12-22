@@ -74,7 +74,7 @@ body.tv .bar{display:none}body.tv #all{grid-template-rows:minmax(0,1fr)}#show{po
 <body>
 <div id="pw"><h1>우리 반을 찾아라</h1><form id="pf"><input id="pi" type="password" inputmode="numeric" autocomplete="off" aria-label="선생님 비밀번호" placeholder="비밀번호"><button class="go">열기</button></form><p id="pe"></p><small id="ver"></small></div>
 <div id="all">
- <div class="bar"><h1>우리 반을 찾아라</h1><button id="sw">꺼짐 (누르면 켜기)</button><span id="net">연결 중</span><span class="sp"></span><button id="bl">대기실</button><button id="br">명단</button><button id="bn">새 게임 (다음 반)</button><button id="bt">TV로 크게</button></div>
+ <div class="bar"><h1>우리 반을 찾아라</h1><button id="sw">꺼짐 (누르면 켜기)</button><span id="net">연결 중</span><span class="sp"></span><label>음악 <select id="vol"><option value="0">끔</option><option value="0.5">작게</option><option value="1">보통</option><option value="1.8">크게</option></select></label><button id="bl">대기실</button><button id="br">명단</button><button id="bn">새 게임 (다음 반)</button><button id="bt">TV로 크게</button></div>
  <main id="stage">
   <section id="lobby"><canvas id="crowd"></canvas><aside><h2>태블릿으로 들어오세요</h2><div id="qr"></div><div id="url"></div><div id="cntp"></div></aside></section>
   <section id="ready" hidden><canvas id="pic" width="1600" height="1000"></canvas><div id="rt"><h2 id="rh"></h2><p id="rp"></p><ul id="ru"></ul><button class="go" id="rs">시작하기</button></div></section>
@@ -82,7 +82,7 @@ body.tv .bar{display:none}body.tv #all{grid-template-rows:minmax(0,1fr)}#show{po
   <section id="reveal" hidden><canvas id="map"></canvas><div id="rv">여기 숨어 있었어요! 숫자는 찾아낸 친구 수예요</div></section>
   <section id="podium" hidden><canvas id="pod"></canvas><div id="pr"><h2>시상식</h2><div id="aw"></div><ol id="rest"></ol></div></section>
  </main>
- <div class="bar"><div id="rounds"></div><span class="sp"></span><label>난이도 <select id="lv"><option value="0">보통</option><option value="1" selected>어려움</option><option value="2">최고 난도</option></select></label><label>결승 장소 <select id="fs"><option value="0">눈 축제</option><option value="1">급식실</option><option value="2" selected>운동회</option><option value="3">밤의 학교</option></select></label><label>음악 <select id="vol"><option value="0">끔</option><option value="0.5">작게</option><option value="1">보통</option><option value="1.8">크게</option></select></label><button id="bs">지금 끝내기</button><button id="bp">시상식</button></div>
+ <div class="bar"><div id="rounds"></div><span class="sp"></span><label>난이도 <select id="lv"><option value="0">보통</option><option value="1" selected>어려움</option><option value="2">최고 난도</option></select></label><label>결승 장소 <select id="fs"><option value="0">눈 축제</option><option value="1">급식실</option><option value="2" selected>운동회</option><option value="3">밤의 학교</option></select></label><button id="bs">지금 끝내기</button><button id="bp">시상식</button></div>
 </div>
 <button id="show">조작 버튼 보기</button>
 <div id="roster" hidden><div><h2>명단</h2><div id="rl"></div><button class="go" id="rx">닫기</button></div></div>
