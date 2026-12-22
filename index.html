@@ -22,7 +22,9 @@ h1,h2,p{margin:0}h1,h2{font-weight:400;line-height:1.05}
 </head>
 <body>
 <style>
-#app{height:100%;display:grid;grid-template-columns:216px minmax(0,1fr)}
+#app{height:100%;display:grid;grid-template-columns:216px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#side{overflow-y:auto;scrollbar-width:none}
+@media(orientation:landscape){#app.txt #side{gap:10px;padding-top:14px}#app.txt #poster{padding:12px 10px 8px;flex:none}#app.txt #poster canvas{max-width:104px}#app.txt #poster span{font-size:15px}#app.txt #clock{font-size:38px}#app.txt #clues ul{gap:4px}#app.txt #clues li{font-size:16px;padding:4px 9px;line-height:1.2}}
 #app.idle{grid-template:none}#app.idle #side,#app.idle #zoom{display:none!important}
 #side{display:flex;flex-direction:column;gap:14px;padding:16px;color:#fff}
 #poster{position:relative;background:var(--paper);color:var(--ink);padding:14px 10px 12px;text-align:center;border-radius:3px;transform:rotate(-1.5deg);box-shadow:0 6px 0 var(--deep);width:100%}
@@ -34,7 +36,7 @@ h1,h2,p{margin:0}h1,h2{font-weight:400;line-height:1.05}
 #clock.low{color:var(--yel)}
 #stat{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 #pts{font-size:22px}
-#dots{display:flex;gap:7px}
+#lvl{font-size:16px;line-height:1.2}#dots{display:flex;gap:7px}
 #dots i{flex:1;height:14px;border-radius:7px;background:var(--deep)}
 #dots i.on{background:var(--yel)}#dots i.now{box-shadow:inset 0 0 0 3px #fff}
 #hint{font-size:16px;line-height:1.35}
@@ -60,9 +62,9 @@ h1,h2,p{margin:0}h1,h2{font-weight:400;line-height:1.05}
 @media(max-width:720px),(orientation:portrait){
  #app{grid-template-columns:none;grid-template-rows:auto minmax(0,1fr)}
  #side{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px 14px;padding:14px 14px 12px;align-items:start}
- #poster{grid-row:1/5;padding:12px 6px 8px}#poster b{font-size:19px}#poster canvas{max-width:92px;margin:2px auto}#poster span{display:none}
- #clock{font-size:36px}#side .sp{display:none}#app.seek{grid-template-columns:none}#friends{grid-column:1/3;display:flex;overflow-x:auto;overflow-y:hidden}#friends button{flex:0 0 66px}#app.seek #stat{grid-column:1/3}#app.seek #row{grid-column:1/3}#hidebox{grid-column:2;grid-row:2;grid-template-columns:1fr 1fr}
- #hint{font-size:15px}#clues ul{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#clues{grid-column:1/3;grid-row:5}#stat{grid-row:1}#dots{grid-row:2}#hint{grid-row:3}#row{grid-column:2;grid-row:4}
+ #poster{padding:12px 6px 8px}#poster b{font-size:19px}#poster canvas{max-width:92px;margin:2px auto}#poster span{display:none}
+ #clock{font-size:36px}#side .sp{display:none}#app.seek{grid-template-columns:none}#friends{grid-column:1/3;display:flex;overflow-x:auto;overflow-y:hidden}#friends button{flex:0 0 66px}#app.seek #stat{grid-column:1/3}#app.seek #row{grid-column:1/3}#hidebox{grid-column:2;grid-row:3;grid-template-columns:1fr 1fr}
+ #hint{font-size:15px}#clues ul{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#clues{grid-column:1/3;grid-row:6}#poster{grid-row:1/6}#stat{grid-row:1}#lvl{grid-row:2}#dots{grid-row:3}#hint{grid-row:4}#row{grid-column:2;grid-row:5}
 }
 @media(max-height:640px) and (orientation:landscape){#side{padding:12px;gap:9px}#poster canvas{max-width:112px}#clock{font-size:34px}#hint{display:none}}
 </style>
@@ -70,6 +72,7 @@ h1,h2,p{margin:0}h1,h2{font-weight:400;line-height:1.05}
  <aside id="side">
   <button id="poster" aria-label="수배 전단 크게 보기"><b id="ph">찾습니다</b><canvas id="face" width="340" height="380"></canvas><span id="crime"></span></button>
   <div id="stat"><div id="clock">4:00</div><div id="pts">0점</div></div>
+  <div id="lvl"></div>
   <div id="dots"><i></i><i></i><i></i><i></i><i></i></div>
   <div id="clues" hidden></div>
   <div id="friends" hidden></div>
@@ -147,8 +150,8 @@ form.big{display:flex;flex-wrap:wrap;gap:12px}form.big input{font:inherit;font-s
 <section class="over" id="big" hidden><div><h2 id="bh">찾습니다</h2><canvas id="bigface" width="680" height="760"></canvas><p id="bigcrime"></p><button class="go" id="bigx">찾으러 가기</button></div></section>
 <section class="over" id="end" hidden><div><h2 id="endh"></h2><p id="sum"></p><div id="list"></div><div id="act"><button class="go" id="next"></button><button class="go alt" id="again">이 판 다시</button><button class="go alt" id="home">처음으로</button></div></div></section>
 
-<script src="engine.js?v=3"></script>
-<script src="net.js?v=3"></script>
+<script src="engine.js?v=4"></script>
+<script src="net.js?v=4"></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i);
@@ -199,8 +202,8 @@ function newScene(){G=build(LEVELS[lv],newSeed(),newSeed(),si);zone=ring=null;dr
 function begin(i){lv=i;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
  S=null;newScene();const now=performance.now();S={t0:now,n:0,pts:0,since:now,h:0,frozen:0,pause:0,res:[],wrong:0,wrongNow:0,lastSec:-1};
  $('start').hidden=$('end').hidden=$('back').hidden=true;$('app').className='';resize();if(dark())goTo(W/2,900,1.45);else{V.s=minS();clamp()}$('pts').textContent='0점';show()}
-function showClues(n){S.c=n;const l=G.cl.slice(0,n),mk=()=>{const u=document.createElement('ul');for(const c of l){const i=document.createElement('li');i.textContent=c;u.append(i)}if(n<6){const i=document.createElement('li');i.className='wait';i.textContent='다음 단서를 기다려요';u.append(i)}return u};$('clues').replaceChildren(mk());$('bigcrime').replaceChildren(SC[si].crimes[S.n],mk())}
-function show(){const id=G.wanted[S.n],T=SC[si].text,draw=T?mystery:portrait;draw($('face'),id);draw($('bigface'),id);$('crime').textContent=$('bigcrime').textContent=SC[si].crimes[S.n];$('clues').hidden=!T;$('hint').hidden=!!T;$('hint').textContent=SC[si].dark?'그림을 밀면 손전등이 움직여요. 노란 화살표가 나오면 따라가세요.':'손가락으로 밀고, 두 손가락으로 벌려서 크게 보세요.';if(T){G.cl=clues(id,G.seed+S.n);showClues(3)}
+function showClues(n){S.c=n;const l=G.cl.slice(0,n),mk=()=>{const u=document.createElement('ul');for(const c of l){const i=document.createElement('li');i.textContent=c;u.append(i)}if(n<6){const i=document.createElement('li');i.className='wait';i.textContent='다음 단서를 기다려요';u.append(i)}else if(!S.pic){const i=document.createElement('li');i.className='wait';i.textContent='조금 뒤에 그림도 나와요';u.append(i)}return u};$('clues').replaceChildren(mk());$('bigcrime').replaceChildren(SC[si].crimes[S.n],mk())}
+function show(){const id=G.wanted[S.n],T=SC[si].text,draw=T?mystery:portrait;draw($('face'),id);draw($('bigface'),id);$('crime').textContent=$('bigcrime').textContent=SC[si].crimes[S.n];$('clues').hidden=!T;$('app').classList.toggle('txt',!!T);$('hint').hidden=!!T;$('hint').textContent=SC[si].dark?'그림을 밀면 손전등이 움직여요. 노란 화살표가 나오면 따라가세요.':'손가락으로 밀고, 두 손가락으로 벌려서 크게 보세요.';S.pic=0;$('lvl').textContent=(si+1)+'판 '+SC[si].name+' · '+LEVELS[lv].name;if(T){G.cl=clues(id,G.seed+S.n);showClues(3)}
  [...$('dots').children].forEach((d,i)=>d.className=i<S.n?'on':i===S.n?'now':'');S.since=performance.now();S.h=0;S.wrongNow=0;zone=null;ring=null;S.pause=0;dirty=true;say((S.n+1)+'번째 수배자를 찾아라!')}
 function tick(t){const gap=t-tickT;tickT=t;if(!S||S.over)return;
  if(LOCK){S.since+=gap;S.t0+=gap;if(S.frozen)S.frozen+=gap;if(S.pause)S.pause+=gap;return}
@@ -212,6 +215,7 @@ function tick(t){const gap=t-tickT;tickT=t;if(!S||S.over)return;
  if(S.pause){if(t>S.pause){S.n++;S.n<5?show():finish()}return}
  if(S.mode)return;
  if(SC[si].text&&S.c<6&&(t-S.since)/1000>(S.c-2)*9){showClues(S.c+1);SFX.tick()}
+ if(SC[si].text&&!S.pic&&(t-S.since)/1000>LEVELS[lv].pic){S.pic=1;const id=G.wanted[S.n];portrait($('face'),id);portrait($('bigface'),id);showClues(6);SFX.hint();say('전단 그림이 나왔어요!',2600)}
  const H3=LEVELS[lv].hint,el=(t-S.since)/1000;
  if(S.h<3&&el>H3[S.h]){const p=G.targets[S.n],R=HINT_R[S.h],a=Math.random()*TAU,q=Math.random()*R*.6;zone={x:p.x+Math.cos(a)*q,y:p.y-30+Math.sin(a)*q,r:R};S.h++;dirty=true;SFX.hint();say(['수사 범위가 나왔어요! 밝은 곳을 살펴보세요.','수사 범위가 더 좁아졌어요!','거의 다 왔어요! 아주 가까이에 있어요.'][S.h-1],2600)}}
 function pick(px,py){if(!S||LOCK||S.go||S.over||S.frozen||S.pause)return;
@@ -270,7 +274,7 @@ function beat(){if(!joined||!online||!me?.pid)return;const r=R('presence/'+me.pi
 /* 지금 어떤 화면이어야 하는지 */
 function route(){if(SOLO||!ctrl)return;if(me?.pid&&(me.gid||0)!==(ctrl.gid||0)){joined=false;S=null;mine=null;me={id:me.id};mem.set(me)}
  if(!me?.pid){hideAll();S=null;$('app').className='idle';resize();$('join').hidden=false;return}
- if(LOCK||!game||!joined)return;const k=game.seq+game.st;if(seqShown===k){if(S&&game.endT&&!S.over){S.end=game.endT;if(S.go)S.go=game.goT}return}seqShown=k;hideAll();mine=null;S=null;ring=zone=null;$('friends').hidden=$('hidebox').hidden=true;$('ph').textContent=$('bh').textContent='찾습니다';$('bigx').textContent='찾으러 가기';$('poster').hidden=false;$('dots').hidden=false;$('app').classList.remove('seek');
+ if(LOCK||!game||!joined)return;const k=game.seq+game.st;if(seqShown===k){if(S&&game.endT&&!S.over){S.end=game.endT;if(S.go)S.go=game.goT}return}seqShown=k;hideAll();mine=null;S=null;ring=zone=null;$('friends').hidden=$('hidebox').hidden=true;$('lvl').textContent='';$('ph').textContent=$('bh').textContent='찾습니다';$('bigx').textContent='찾으러 가기';$('poster').hidden=false;$('dots').hidden=false;$('app').classList.remove('seek','txt');
  ({play:playRound,hide:hideRound,seek:seekRound,podium:podium}[game.st]||dress)()}
 /* 캐릭터 꾸미기 */
 const HNAME={none:'없음',beanie:'방울모자',cat:'고양이 귀',cone:'긴 고깔',ear:'귀마개',flap:'귀덮개',cap:'야구모자',ribbon:'리본',band:'머리띠',bucket:'둥근 챙',party:'파티 고깔',sweat:'이마띠',bunny:'토끼 귀'};

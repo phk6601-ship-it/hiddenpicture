@@ -1,12 +1,12 @@
 /* 우리 반을 찾아라 — 그림과 한 판 만들기 (학생 화면과 선생님 화면이 함께 씀) */
 let G=null;
-const VER=3; // 고칠 때마다 1씩 올리고, index.html·teacher.html의 ?v= 숫자도 같이 바꿈
+const VER=4; // 고칠 때마다 1씩 올리고, index.html·teacher.html의 ?v= 숫자도 같이 바꿈
 /* ───────── 난이도: 숫자만 바꾸면 조절됩니다 ─────────
-   people 사람 수 · twin 한 곳만 다른 가짜 수(수배자 1명당) · near 두 곳 다른 가짜 수 · hint 범위를 좁혀 주는 시각(초) */
+   people 사람 수 · twin 한 곳만 다른 가짜 수(수배자 1명당) · near 두 곳 다른 가짜 수 · hint 범위를 좁혀 주는 시각(초) · pic 3판에서 그림이 나오는 시각(초) */
 const LEVELS=[
- {name:'보통',people:400,twin:2,near:3,hint:[35,60,85]},
- {name:'어려움',people:530,twin:5,near:5,hint:[45,75,105]},
- {name:'최고 난도',people:660,twin:9,near:7,hint:[60,95,130]}];
+ {name:'보통',people:400,twin:2,near:3,pic:30,hint:[35,60,85]},
+ {name:'어려움',people:530,twin:5,near:5,pic:40,hint:[45,75,105]},
+ {name:'최고 난도',people:660,twin:9,near:7,pic:50,hint:[60,95,130]}];
 const TIME=240,FREEZE=3,HINT_R=[520,310,165];
 const CRIMES=['붕어빵 꼬리만 먹고 도망간 사람','눈사람 당근 코를 빌려 간 사람','썰매 줄에서 새치기한 사람','얼음성 종을 몰래 울린 사람','어묵 국물을 열 번 떠먹은 사람'];
 const W=2400,H=1500,INK='#2a1f3d',TAU=Math.PI*2;
@@ -386,7 +386,7 @@ const SC=[
    const far=[],near=[];for(const[x,y]of T){if(x>400&&x<1000&&y>1400)continue;add(table(x,y,450,r));for(let k=0;k<12;k++){far.push([x-198+k*36,y-34]);near.push([x-198+k*36,y+15])}}
    for(const[x,y]of[[40,600],[2365,600],[2370,1470],[34,1470],[616,1475],[1200,560],[1790,1470],[1205,1060]])add(plant(x,y,1.15));add(table(908,1455,280,r));
    return[[.32,()=>w(...far),()=>({pose:w('sit2','cheer','wave','hold','stand','hold')}),20,9],[.14,()=>w(...near),()=>({pose:'stand',back:r()<.8,seat:1}),20,9],[.2,()=>[rnd(260,2050),rnd(392,560)],()=>({pose:w('hold','hold','stand','point','wave'),back:r()<.22,item:w('tray','tray',0)}),24,14],[.34,()=>[rnd(20,W-20),rnd(560,H-8)],()=>({pose:w('hold','hold','stand','run','wave','point'),back:r()<.12,item:w('tray','tray','cup',0)}),26,15]]}},
- {name:'운동회',rule:'그림이 없어요! 하나씩 늘어나는 글 단서로 찾아요.',ground:sportGround,minY:300,mul:1,tw:1,neck:1,text:1,hats:['cap','sweat','party','bucket','ribbon'],crimes:['줄다리기 줄을 몰래 묶어 둔 사람','과자 따먹기에서 손을 쓴 사람','큰 공을 타고 도망간 사람','점수판을 살짝 바꿔 놓은 사람','김밥을 하나씩 다 먹어 본 사람'],
+ {name:'운동회',rule:'처음에는 글 단서만 보고 찾아요. 시간이 지나면 그림도 나와요.',ground:sportGround,minY:300,mul:1,tw:.6,neck:1,text:1,hats:['cap','sweat','party','bucket','ribbon'],crimes:['줄다리기 줄을 몰래 묶어 둔 사람','과자 따먹기에서 손을 쓴 사람','큰 공을 타고 도망간 사람','점수판을 살짝 바꿔 놓은 사람','김밥을 하나씩 다 먹어 본 사람'],
   make({r,add,ppl,w,rnd}){
    add(tent(170,440,'청군','#2447c9'),tent(470,432,'백군','#e87ba4'),tent(1790,432,'본부석','#2f9e5b'),tent(2110,440,'보건실','#e5372c'),gourd(2000,760,'#e5372c'),gourd(2240,742,'#2447c9'),bigBall(720,1000,64,['#e5372c','#ffc828','#2447c9']),bigBall(1330,1010,64,['#2f9e5b','#ff8fb5','#ff8a2b']),podium(2060,1120),arch(1040,1165,'결승선'),
     rope(560,1520,850),snack(1840,2300,1300),vault(2300,960),vault(1960,935),sign(1700,1195,'과자 따먹기','#e5372c',140),sign(90,1180,'도시락 먹는 곳','#2f9e5b',168),dog(330,700,'#e9b872'),dog(1650,620,'#fffdf6',1),dog(1160,1400,'#a8734a'),dog(2330,1390,'#8d8aa5',1));
